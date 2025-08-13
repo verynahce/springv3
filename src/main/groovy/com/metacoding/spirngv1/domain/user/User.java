@@ -1,6 +1,7 @@
 package com.metacoding.spirngv1.domain.user;
 
 import jakarta.persistence.*;
+import lombok.Builder;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 
@@ -19,6 +20,7 @@ public class User {
     String password;
     String email;
 
+    @Builder
     public User(Integer id, String username, String password, String email) {
         this.id = id;
         this.username = username;

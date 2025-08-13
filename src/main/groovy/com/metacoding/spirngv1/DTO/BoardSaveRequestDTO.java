@@ -6,4 +6,5 @@ import lombok.Data;
 public class BoardSaveRequestDTO {
     private String title;
     private String content;
+
 }

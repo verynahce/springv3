@@ -11,7 +11,7 @@ import org.springframework.stereotype.Repository;
 public class UserJpaRepository {
     private final EntityManager em;
 
-    public User findById(String username){
+    public User findByName(String username){
 
         try {
             Query query = em.createQuery("select u from User u where u.username=:username", User.class);
@@ -23,6 +23,15 @@ public class UserJpaRepository {
         }
 
     }
-    public void save(){}
+    public void save(User user){
+        //insert를 자동적으로 해준다.
+        em.persist(user);
+
+
+    }
+    public User findById(int id) {
+        return em.find(User.class, id);
+    }
+
 
 }

@@ -5,7 +5,9 @@ import com.metacoding.spirngv1.DTO.BoardResponseDTO;
 import com.metacoding.spirngv1.DTO.BoardSaveRequestDTO;
 import com.metacoding.spirngv1.DTO.BoardUpdateRequestDTO;
 import com.metacoding.spirngv1.domain.board.BoardService;
+import com.metacoding.spirngv1.domain.user.User;
 import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpSession;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -18,6 +20,7 @@ import java.util.List;
 @Controller //DS가 endPonit로 찾을 수 있고 ,파일을 찾아서 응답
 public class BoardController {
 
+    private final HttpSession session;
     private final BoardService BoardService;
     private final BoardService boardService;
 
@@ -25,21 +28,37 @@ public class BoardController {
     //localhost/board/title = 쿼리 스트링
     @PostMapping("/board/save")
     public String save(BoardSaveRequestDTO reqDTO){
-        BoardService.게시글쓰기(reqDTO);
+        //1.id 확인
+        User sessionUser = (User) session.getAttribute("sessionUser");;
+        if(sessionUser == null){ throw new RuntimeException("로그인페이지로 가세요");}
+
+        BoardService.게시글쓰기(reqDTO,sessionUser);
         return "redirect:/board";
     }
 
     @PostMapping("/board/{id}/delete")
     public String DeleteById(@PathVariable("id") int id){
-        BoardService.게시글삭제(id);
+
+        //id 확인
+        User sessionUser = (User) session.getAttribute("sessionUser");;
+        if(sessionUser == null){ throw new RuntimeException("로그인페이지로 가세요");}
+        System.out.println("sessionUser"+ sessionUser);
+
+
+        BoardService.게시글삭제(id,sessionUser);
         System.out.println("삭제 id 값" + id);
         return "redirect:/board";
     }
     @PostMapping("/board/{id}/update")
     public String update(BoardUpdateRequestDTO reqDTO, @PathVariable("id") int id ){
 
-        //조회하기
-        BoardService.게시글수정(id, reqDTO);
+        //1.id 확인
+        User sessionUser = (User) session.getAttribute("sessionUser");;
+
+        if(sessionUser == null){ throw new RuntimeException("로그인페이지로 가세요");}
+
+        //2.조회하기
+        BoardService.게시글수정(id, reqDTO,sessionUser);
 
         return "redirect:/board/"+id;
     }
@@ -60,6 +79,11 @@ public class BoardController {
 
     @GetMapping("/board/{id}/update-form")
     public String updateForm(@PathVariable("id") int id , HttpServletRequest request){
+
+        //id 확인(부가로직)
+        User sessionUser = (User) session.getAttribute("sessionUser");;
+        if(sessionUser == null){ throw new RuntimeException("로그인페이지로 가세요");}
+
         BoardDetailResponseDTO resDTO = boardService.게시글상세(id);
         request.setAttribute("model",resDTO);
         return "board/update-form"; //확장자 생략가능

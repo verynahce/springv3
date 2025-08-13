@@ -3,7 +3,7 @@ package com.metacoding.spirngv1.DTO;
 import lombok.Data;
 
 @Data
-public class loginRequestDTO {
+public class LoginRequestDTO {
 
     private  String username;
     private String password;
